@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Happy Birthday Sarah! ✨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@600;700&family=Quicksand:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #f5c842;
+      --rose: #ff7eb3;
+      --lilac: #c9a0f7;
+      --cream: #fff8ef;
+      --deep: #0d0820;
+      --mid: #1a1035;
+    }
+
+    body {
+      background: var(--deep);
+      font-family: 'Quicksand', sans-serif;
+      min-height: 100vh;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    /* ── STARS ── */
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── CONFETTI CANVAS ── */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+
+    /* ── STAGES ── */
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease;
+      padding: 20px;
+    }
+    .stage.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ── STAGE 1: INTRO ── */
+    #stage-intro .hello {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.8rem, 9vw, 6.5rem);
+      color: var(--gold);
+      text-shadow: 0 0 40px #f5c84288, 0 0 80px #f5c84244;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp 1.4s ease 0.5s forwards;
+      text-align: center;
+    }
+
+    #stage-intro .tagline {
+      font-family: 'Quicksand', sans-serif;
+      font-size: clamp(1rem, 3vw, 1.45rem);
+      color: #e8d5ff;
+      letter-spacing: 0.12em;
+      margin-top: 18px;
+      opacity: 0;
+      animation: fadeUp 1.2s ease 1.6s forwards;
+      text-align: center;
+    }
+
+    #stage-intro .sub {
+      font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+      color: #b09dd4;
+      margin-top: 10px;
+      opacity: 0;
+      animation: fadeUp 1.2s ease 2.3s forwards;
+      text-align: center;
+    }
+
+    /* ── MAGIC BUTTON ── */
+    .magic-btn {
+      margin-top: 52px;
+      padding: 18px 48px;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #f5c842, #ff7eb3, #c9a0f7);
+      background-size: 200% 200%;
+      animation: gradShift 3s ease infinite, fadeUp 1.2s ease 3s forwards;
+      opacity: 0;
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.2rem, 3.5vw, 1.7rem);
+      color: #1a0830;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 30px #f5c84266, 0 8px 32px #0006;
+      transition: transform 0.2s, box-shadow 0.2s;
+      letter-spacing: 0.04em;
+    }
+    .magic-btn:hover {
+      transform: scale(1.07) translateY(-3px);
+      box-shadow: 0 0 60px #f5c842aa, 0 12px 40px #0008;
+    }
+    .magic-btn:active { transform: scale(0.97); }
+
+    /* ── MAGIC BURST OVERLAY ── */
+    #burst {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 50%, #f5c84222 0%, transparent 70%);
+    }
+
+    /* ── STAGE 2: CAKE ── */
+    #stage-cake .cake-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      color: var(--rose);
+      text-shadow: 0 0 30px #ff7eb366;
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: none;
+      text-align: center;
+    }
+    #stage-cake.active .cake-title {
+      animation: fadeUp 1s ease 0.3s forwards;
+    }
+
+    /* ── CAKE SVG WRAPPER ── */
+    .cake-wrap {
+      position: relative;
+      opacity: 0;
+      transform: scale(0.7);
+      transition: opacity 0.8s 0.6s, transform 0.8s 0.6s cubic-bezier(0.175,0.885,0.32,1.275);
+    }
+    #stage-cake.active .cake-wrap {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ── CANDLE HINT ── */
+    .candle-hint {
+      margin-top: 22px;
+      color: #c9a0f7;
+      font-size: clamp(0.85rem, 2.5vw, 1.05rem);
+      letter-spacing: 0.08em;
+      opacity: 0;
+      animation: none;
+      text-align: center;
+    }
+    #stage-cake.active .candle-hint {
+      animation: fadeUp 1s ease 1.2s forwards;
+    }
+
+    /* ── CUT BUTTON ── */
+    #cut-btn {
+      margin-top: 28px;
+      padding: 15px 42px;
+      border-radius: 50px;
+      border: 2px solid var(--rose);
+      background: transparent;
+      color: var(--rose);
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.1rem, 3vw, 1.5rem);
+      cursor: pointer;
+      opacity: 0;
+      transition: background 0.3s, color 0.3s, transform 0.2s, box-shadow 0.3s;
+      letter-spacing: 0.05em;
+      display: none;
+    }
+    #cut-btn.show {
+      display: block;
+      animation: fadeUp 0.7s ease forwards;
+    }
+    #cut-btn:hover {
+      background: var(--rose);
+      color: #1a0830;
+      box-shadow: 0 0 40px #ff7eb366;
+      transform: scale(1.06);
+    }
+
+    /* ── STAGE 3: MESSAGE ── */
+    #stage-msg .msg-box {
+      max-width: 680px;
+      text-align: center;
+      padding: 20px;
+    }
+    #stage-msg .msg-icon {
+      font-size: clamp(3rem, 8vw, 5rem);
+      opacity: 0;
+      animation: none;
+    }
+    #stage-msg.active .msg-icon {
+      animation: popIn 0.8s cubic-bezier(0.175,0.885,0.32,1.275) 0.2s forwards;
+    }
+    #stage-msg .msg-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 4rem);
+      color: var(--gold);
+      text-shadow: 0 0 40px #f5c84266;
+      margin-top: 18px;
+      opacity: 0;
+      font-style: italic;
+    }
+    #stage-msg.active .msg-heading {
+      animation: fadeUp 1s ease 0.6s forwards;
+    }
+    #stage-msg .msg-text {
+      font-family: 'Quicksand', sans-serif;
+      font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+      color: #e8d5ff;
+      line-height: 1.9;
+      margin-top: 22px;
+      opacity: 0;
+    }
+    #stage-msg.active .msg-text {
+      animation: fadeUp 1s ease 1.2s forwards;
+    }
+    #stage-msg .msg-sign {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.4rem, 4vw, 2.2rem);
+      color: var(--rose);
+      margin-top: 28px;
+      opacity: 0;
+    }
+    #stage-msg.active .msg-sign {
+      animation: fadeUp 1s ease 1.9s forwards;
+    }
+    .hearts-row {
+      margin-top: 18px;
+      font-size: clamp(1.4rem, 3.5vw, 2rem);
+      opacity: 0;
+      letter-spacing: 8px;
+    }
+    #stage-msg.active .hearts-row {
+      animation: fadeUp 1s ease 2.4s forwards;
+    }
+
+    /* ── FLOATING PETALS ── */
+    .petal {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.4rem;
+      z-index: 5;
+      animation: fall linear forwards;
+    }
+
+    /* ── KEYFRAMES ── */
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.3) rotate(-15deg); }
+      70% { transform: scale(1.15) rotate(5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes gradShift {
+      0%,100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @keyframes fall {
+      0%   { transform: translateY(-60px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+    @keyframes flicker {
+      0%,100% { opacity: 1; transform: scaleY(1) scaleX(1); }
+      25%      { opacity: 0.85; transform: scaleY(0.92) scaleX(1.05); }
+      50%      { opacity: 1; transform: scaleY(1.05) scaleX(0.95); }
+      75%      { opacity: 0.9; transform: scaleY(0.95) scaleX(1.04); }
+    }
+    @keyframes glow-pulse {
+      0%,100% { filter: drop-shadow(0 0 8px #f5c842cc); }
+      50%      { filter: drop-shadow(0 0 20px #f5c842ff) drop-shadow(0 0 40px #ff7eb388); }
+    }
+    @keyframes knife-cut {
+      0%   { transform: translate(-50%,-50%) rotate(-30deg) scale(0.5); opacity: 0; }
+      30%  { opacity: 1; }
+      60%  { transform: translate(-50%, 60%) rotate(-10deg) scale(1); }
+      100% { transform: translate(-50%, 60%) rotate(-10deg) scale(1); opacity: 0; }
+    }
+    @keyframes splitLeft {
+      to { transform: translateX(-60px) rotate(-5deg); opacity: 0.5; }
+    }
+    @keyframes splitRight {
+      to { transform: translateX(60px) rotate(5deg); opacity: 0.5; }
+    }
+
+    /* ── AUDIO NOTE ── */
+    #audio-note {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #7a6a9a;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      z-index: 300;
+      text-align: center;
+    }
+
+    /* ── MUSIC TOGGLE ── */
+    #music-btn {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      z-index: 300;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      cursor: pointer;
+      color: #fff;
+      transition: background 0.3s;
+    }
+    #music-btn:hover { background: rgba(255,255,255,0.15); }
+  </style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+
+<div id="burst"></div>
+
+<!-- ══ STAGE 1: INTRO ══ -->
+<div class="stage active" id="stage-intro">
+  <div class="hello" id="hello-text">Hello, Sarah! ✨</div>
+  <div class="tagline">The universe paused just for you today 🌙</div>
+  <div class="sub">Something magical is waiting for you…</div>
+  <button class="magic-btn" onclick="startMagic()">✨ Open Your Gift ✨</button>
+</div>
+
+<!-- ══ STAGE 2: CAKE ══ -->
+<div class="stage" id="stage-cake">
+  <div class="cake-title">Your Birthday Cake Is Ready! 🎂</div>
+
+  <div class="cake-wrap" id="cake-wrap">
+    <!-- CAKE SVG -->
+    <svg id="cake-svg" width="320" height="300" viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg" style="overflow:visible; filter:drop-shadow(0 10px 40px #0009);">
+
+      <!-- PLATE -->
+      <ellipse cx="160" cy="282" rx="130" ry="14" fill="#3a2050" opacity="0.5"/>
+
+      <!-- BOTTOM LAYER -->
+      <rect x="40" y="210" width="240" height="65" rx="12" fill="#c0392b"/>
+      <rect x="40" y="210" width="240" height="18" rx="6" fill="#e74c3c"/>
+      <!-- frosting drips bottom -->
+      <path d="M60,210 Q72,195 84,210 Q96,196 108,210 Q120,195 132,210 Q144,196 156,210 Q168,195 180,210 Q192,196 204,210 Q216,195 228,210 Q240,196 252,210 Q264,195 276,210" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+
+      <!-- MIDDLE LAYER -->
+      <rect x="65" y="152" width="190" height="62" rx="10" fill="#8e44ad"/>
+      <rect x="65" y="152" width="190" height="16" rx="6" fill="#9b59b6"/>
+      <path d="M82,152 Q93,138 104,152 Q115,138 126,152 Q137,139 148,152 Q159,138 170,152 Q181,139 192,152 Q203,138 214,152 Q225,139 236,152 Q247,138 258,152" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+
+      <!-- TOP LAYER -->
+      <rect x="92" y="100" width="136" height="56" rx="10" fill="#d35400"/>
+      <rect x="92" y="100" width="136" height="14" rx="6" fill="#e67e22"/>
+      <path d="M106,100 Q115,88 124,100 Q133,88 142,100 Q151,89 160,100 Q169,88 178,100 Q187,89 196,100 Q205,88 214,100 Q223,89 232,100" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+
+      <!-- DECORATIONS on cake -->
+      <circle cx="90" cy="240" r="6" fill="#f5c842" opacity="0.9"/>
+      <circle cx="120" cy="248" r="5" fill="#ff7eb3" opacity="0.9"/>
+      <circle cx="200" cy="248" r="5" fill="#ff7eb3" opacity="0.9"/>
+      <circle cx="230" cy="240" r="6" fill="#f5c842" opacity="0.9"/>
+      <circle cx="160" cy="250" r="7" fill="#c9a0f7" opacity="0.9"/>
+      <circle cx="110" cy="180" r="5" fill="#f5c842" opacity="0.8"/>
+      <circle cx="210" cy="178" r="5" fill="#ff7eb3" opacity="0.8"/>
+      <circle cx="160" cy="185" r="4" fill="#fff" opacity="0.7"/>
+
+      <!-- CANDLE 1 -->
+      <g class="candle" id="c1" onclick="blowCandle(1)">
+        <rect x="108" y="66" width="12" height="36" rx="4" fill="#f5c842"/>
+        <rect x="108" y="66" width="12" height="36" rx="4" fill="url(#cstripe1)"/>
+        <line x1="114" y1="66" x2="114" y2="58" stroke="#888" stroke-width="2" stroke-linecap="round"/>
+        <ellipse id="flame1" cx="114" cy="52" rx="6" ry="9" fill="url(#flameGrad)" style="animation:flicker 0.4s ease infinite; cursor:pointer; transform-origin:114px 60px;"/>
+        <ellipse cx="114" cy="56" rx="3" ry="4" fill="#fff8" opacity="0.6"/>
+      </g>
+
+      <!-- CANDLE 2 -->
+      <g class="candle" id="c2" onclick="blowCandle(2)">
+        <rect x="130" y="58" width="12" height="44" rx="4" fill="#ff7eb3"/>
+        <line x1="136" y1="58" x2="136" y2="50" stroke="#888" stroke-width="2" stroke-linecap="round"/>
+        <ellipse id="flame2" cx="136" cy="44" rx="6" ry="9" fill="url(#flameGrad2)" style="animation:flicker 0.35s ease infinite; cursor:pointer; transform-origin:136px 52px;"/>
+        <ellipse cx="136" cy="48" rx="3" ry="4" fill="#fff8" opacity="0.6"/>
+      </g>
+
+      <!-- CANDLE 3 -->
+      <g class="candle" id="c3" onclick="blowCandle(3)">
+        <rect x="152" y="54" width="12" height="48" rx="4" fill="#c9a0f7"/>
+        <line x1="158" y1="54" x2="158" y2="46" stroke="#888" stroke-width="2" stroke-linecap="round"/>
+        <ellipse id="flame3" cx="158" cy="40" rx="6" ry="9" fill="url(#flameGrad)" style="animation:flicker 0.45s ease infinite; cursor:pointer; transform-origin:158px 48px;"/>
+        <ellipse cx="158" cy="44" rx="3" ry="4" fill="#fff8" opacity="0.6"/>
+      </g>
+
+      <!-- CANDLE 4 -->
+      <g class="candle" id="c4" onclick="blowCandle(4)">
+        <rect x="174" y="58" width="12" height="44" rx="4" fill="#f5c842"/>
+        <line x1="180" y1="58" x2="180" y2="50" stroke="#888" stroke-width="2" stroke-linecap="round"/>
+        <ellipse id="flame4" cx="180" cy="44" rx="6" ry="9" fill="url(#flameGrad2)" style="animation:flicker 0.38s ease infinite; cursor:pointer; transform-origin:180px 52px;"/>
+        <ellipse cx="180" cy="48" rx="3" ry="4" fill="#fff8" opacity="0.6"/>
+      </g>
+
+      <!-- CANDLE 5 -->
+      <g class="candle" id="c5" onclick="blowCandle(5)">
+        <rect x="196" y="66" width="12" height="36" rx="4" fill="#ff7eb3"/>
+        <line x1="202" y1="66" x2="202" y2="58" stroke="#888" stroke-width="2" stroke-linecap="round"/>
+        <ellipse id="flame5" cx="202" cy="52" rx="6" ry="9" fill="url(#flameGrad)" style="animation:flicker 0.42s ease infinite; cursor:pointer; transform-origin:202px 60px;"/>
+        <ellipse cx="202" cy="56" rx="3" ry="4" fill="#fff8" opacity="0.6"/>
+      </g>
+
+      <!-- SMOKE particles (hidden until blown) -->
+      <g id="smoke1" opacity="0"><circle cx="114" cy="50" r="3" fill="#aaa9" opacity="0.6"/></g>
+      <g id="smoke2" opacity="0"><circle cx="136" cy="42" r="3" fill="#aaa9" opacity="0.6"/></g>
+      <g id="smoke3" opacity="0"><circle cx="158" cy="38" r="3" fill="#aaa9" opacity="0.6"/></g>
+      <g id="smoke4" opacity="0"><circle cx="180" cy="42" r="3" fill="#aaa9" opacity="0.6"/></g>
+      <g id="smoke5" opacity="0"><circle cx="202" cy="50" r="3" fill="#aaa9" opacity="0.6"/></g>
+
+      <!-- DEFS -->
+      <defs>
+        <radialGradient id="flameGrad" cx="50%" cy="80%" r="60%">
+          <stop offset="0%" stop-color="#fff7a1"/>
+          <stop offset="40%" stop-color="#f5c842"/>
+          <stop offset="100%" stop-color="#e74c3c" stop-opacity="0.7"/>
+        </radialGradient>
+        <radialGradient id="flameGrad2" cx="50%" cy="80%" r="60%">
+          <stop offset="0%" stop-color="#fff"/>
+          <stop offset="40%" stop-color="#ff7eb3"/>
+          <stop offset="100%" stop-color="#9b59b6" stop-opacity="0.7"/>
+        </radialGradient>
+        <pattern id="cstripe1" width="12" height="8" patternUnits="userSpaceOnUse">
+          <rect width="12" height="4" fill="#ff7eb388"/>
+        </pattern>
+      </defs>
+    </svg>
+
+    <!-- KNIFE (hidden until cut) -->
+    <div id="knife" style="position:absolute;top:50%;left:50%;font-size:3rem;opacity:0;pointer-events:none;transform:translate(-50%,-50%) rotate(-30deg);z-index:20;">🔪</div>
+  </div>
+
+  <div class="candle-hint" id="candle-hint">👆 Click each candle to blow it out!</div>
+  <button id="cut-btn" onclick="cutCake()">🔪 Cut the Cake!</button>
+</div>
+
+<!-- ══ STAGE 3: MESSAGE ══ -->
+<div class="stage" id="stage-msg">
+  <div class="msg-box">
+    <div class="msg-icon">🎂✨</div>
+    <div class="msg-heading">Happy Birthday, Sarah!</div>
+    <div class="msg-text">
+      On this beautiful day, I just want you to know how incredibly special you are. 🌸<br><br>
+      You light up every room you walk into, and my life is so much brighter because you're in it. 
+      Your smile, your laugh, your heart — everything about you is a gift to this world. 🎁<br><br>
+      May this year bring you everything you've ever dreamed of — love, joy, adventures, 
+      and a thousand reasons to smile. You deserve nothing less than magic. ✨<br><br>
+      Thank you for being my friend. The world is truly lucky to have you. 🌙
+    </div>
+    <div class="msg-sign">With all my love,<br>Your Friend 💌</div>
+    <div class="hearts-row">💖 💛 💜 🌸 💖</div>
+  </div>
+</div>
+
+<button id="music-btn" onclick="toggleMusic()" title="Toggle music">🎵</button>
+<div id="audio-note">🎵 Turn on your volume for the full experience!</div>
+
+<script>
+// ════════════════════════════════════════
+//  STARS
+// ════════════════════════════════════════
+const sc = document.getElementById('stars-canvas');
+const sx = sc.getContext('2d');
+let stars = [];
+
+function resizeStars() {
+  sc.width  = window.innerWidth;
+  sc.height = window.innerHeight;
+  stars = Array.from({length: 160}, () => ({
+    x: Math.random() * sc.width,
+    y: Math.random() * sc.height,
+    r: Math.random() * 1.6 + 0.3,
+    a: Math.random(),
+    da: (Math.random() * 0.008 + 0.003) * (Math.random() > 0.5 ? 1 : -1)
+  }));
+}
+resizeStars();
+window.addEventListener('resize', resizeStars);
+
+function drawStars() {
+  sx.clearRect(0, 0, sc.width, sc.height);
+  // background gradient
+  const bg = sx.createRadialGradient(sc.width/2, sc.height/2, 0, sc.width/2, sc.height/2, sc.width*0.8);
+  bg.addColorStop(0, '#1a1035');
+  bg.addColorStop(1, '#0d0820');
+  sx.fillStyle = bg;
+  sx.fillRect(0, 0, sc.width, sc.height);
+  stars.forEach(s => {
+    s.a += s.da;
+    if (s.a > 1 || s.a < 0) s.da *= -1;
+    sx.beginPath();
+    sx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    sx.fillStyle = `rgba(255,255,240,${s.a})`;
+    sx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+// ════════════════════════════════════════
+//  MUSIC — Happy Birthday melody (Web Audio API)
+// ════════════════════════════════════════
+let audioCtx = null;
+let musicPlaying = false;
+let musicTimeout = null;
+let musicLoop = true;
+
+const C4=261.63,D4=293.66,E4=329.63,F4=349.23,G4=392.00,A4=440.00,Bb4=466.16,C5=523.25,D5=587.33;
+
+// Happy Birthday notes: [freq, duration_beats]
+const melody = [
+  [C4,0.75],[C4,0.25],[D4,1],[C4,1],[F4,1],[E4,2],
+  [C4,0.75],[C4,0.25],[D4,1],[C4,1],[G4,1],[F4,2],
+  [C4,0.75],[C4,0.25],[C5,1],[A4,1],[F4,1],[E4,1],[D4,2],
+  [Bb4,0.75],[Bb4,0.25],[A4,1],[F4,1],[G4,1],[F4,2]
+];
+const BPM = 104;
+const beatSec = 60 / BPM;
+
+function playMelody() {
+  if (!audioCtx) return;
+  let t = audioCtx.currentTime + 0.1;
+  melody.forEach(([freq, beats]) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.18, t + 0.03);
+    gain.gain.setValueAtTime(0.18, t + beats * beatSec - 0.05);
+    gain.gain.linearRampToValueAtTime(0, t + beats * beatSec);
+    osc.start(t);
+    osc.stop(t + beats * beatSec);
+    t += beats * beatSec;
+  });
+  // loop
+  const total = melody.reduce((s, [,b]) => s + b * beatSec * 1000, 0);
+  musicTimeout = setTimeout(() => { if (musicPlaying) playMelody(); }, total + 400);
+}
+
+function startMusic() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (!musicPlaying) {
+    musicPlaying = true;
+    playMelody();
+    document.getElementById('music-btn').textContent = '🔇';
+  }
+}
+
+function toggleMusic() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (musicPlaying) {
+    musicPlaying = false;
+    clearTimeout(musicTimeout);
+    audioCtx.suspend();
+    document.getElementById('music-btn').textContent = '🎵';
+  } else {
+    startMusic();
+  }
+}
+
+// auto-start music after first interaction
+window.addEventListener('click', () => { if (!musicPlaying) startMusic(); }, { once: true });
+
+// ════════════════════════════════════════
+//  PETALS
+// ════════════════════════════════════════
+const PETALS = ['🌸','🌺','✨','⭐','💫','🌟','🎊','🎀','💖'];
+function spawnPetals(n = 30) {
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      const el = document.createElement('span');
+      el.className = 'petal';
+      el.textContent = PETALS[Math.floor(Math.random()*PETALS.length)];
+      el.style.left = Math.random()*100 + 'vw';
+      el.style.top = '-60px';
+      el.style.fontSize = (Math.random()*1.2+0.7) + 'rem';
+      el.style.animationDuration = (Math.random()*4+4) + 's';
+      el.style.animationDelay = '0s';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 9000);
+    }, i * 80);
+  }
+}
+
+// ════════════════════════════════════════
+//  STAGE TRANSITIONS
+// ════════════════════════════════════════
+function showStage(id) {
+  document.querySelectorAll('.stage').forEach(s => { s.classList.remove('active'); });
+  setTimeout(() => {
+    const el = document.getElementById(id);
+    el.classList.add('active');
+  }, 50);
+}
+
+function startMagic() {
+  startMusic();
+  // burst animation
+  const burst = document.getElementById('burst');
+  burst.style.transition = 'opacity 0.3s';
+  burst.style.opacity = '1';
+  spawnPetals(40);
+  setTimeout(() => {
+    burst.style.opacity = '0';
+    showStage('stage-cake');
+  }, 500);
+}
+
+// ════════════════════════════════════════
+//  CANDLES
+// ════════════════════════════════════════
+let blownCandles = 0;
+
+function blowCandle(n) {
+  const flame = document.getElementById('flame' + n);
+  const smoke = document.getElementById('smoke' + n);
+  if (!flame || flame.style.display === 'none') return;
+
+  // puff of smoke
+  flame.style.transition = 'opacity 0.3s';
+  flame.style.opacity = '0';
+  smoke.style.opacity = '1';
+  smoke.style.transition = 'opacity 1s';
+  setTimeout(() => { smoke.style.opacity = '0'; flame.style.display = 'none'; }, 600);
+
+  // sparkle
+  spawnPetals(6);
+
+  blownCandles++;
+  if (blownCandles === 5) {
+    // all candles blown — show cut button
+    setTimeout(() => {
+      document.getElementById('candle-hint').textContent = '🎉 Amazing! Now cut the cake!';
+      const cutBtn = document.getElementById('cut-btn');
+      cutBtn.classList.add('show');
+    }, 600);
+  }
+}
+
+// ════════════════════════════════════════
+//  CUT CAKE
+// ════════════════════════════════════════
+function cutCake() {
+  const knife = document.getElementById('knife');
+  const svg   = document.getElementById('cake-svg');
+  knife.style.transition = 'none';
+  knife.style.opacity = '1';
+  knife.style.animation = 'knife-cut 1.2s ease forwards';
+  spawnPetals(20);
+
+  setTimeout(() => {
+    // cake split
+    svg.style.transition = 'transform 0.8s ease, opacity 0.8s';
+    const leftHalf  = svg.cloneNode(true);
+    const rightHalf = svg.cloneNode(true);
+    leftHalf.style.cssText  = 'position:absolute;top:0;left:0;clip-path:polygon(0 0,50% 0,50% 100%,0 100%);animation:splitLeft 0.8s ease 0.4s forwards;';
+    rightHalf.style.cssText = 'position:absolute;top:0;left:0;clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%);animation:splitRight 0.8s ease 0.4s forwards;';
+    const wrap = document.getElementById('cake-wrap');
+    svg.style.opacity = '0';
+    wrap.appendChild(leftHalf);
+    wrap.appendChild(rightHalf);
+
+    setTimeout(() => {
+      startConfetti();
+      spawnPetals(50);
+      setTimeout(() => showStage('stage-msg'), 1200);
+    }, 900);
+  }, 1000);
+}
+
+// ════════════════════════════════════════
+//  CONFETTI
+// ════════════════════════════════════════
+const cc = document.getElementById('confetti-canvas');
+const cx = cc.getContext('2d');
+let confettiParticles = [];
+let confettiActive = false;
+
+function startConfetti() {
+  cc.width = window.innerWidth;
+  cc.height = window.innerHeight;
+  cc.style.opacity = '1';
+  confettiActive = true;
+  confettiParticles = Array.from({length: 140}, () => ({
+    x: Math.random() * cc.width,
+    y: Math.random() * -cc.height,
+    w: Math.random()*10+5,
+    h: Math.random()*6+3,
+    color: ['#f5c842','#ff7eb3','#c9a0f7','#fff','#f27','#6ef'][Math.floor(Math.random()*6)],
+    vx: (Math.random()-0.5)*4,
+    vy: Math.random()*4+2,
+    rot: Math.random()*360,
+    vr: (Math.random()-0.5)*6
+  }));
+  drawConfetti();
+}
+
+function drawConfetti() {
+  if (!confettiActive) return;
+  cx.clearRect(0, 0, cc.width, cc.height);
+  confettiParticles.forEach(p => {
+    p.x  += p.vx;
+    p.y  += p.vy;
+    p.rot += p.vr;
+    cx.save();
+    cx.translate(p.x + p.w/2, p.y + p.h/2);
+    cx.rotate(p.rot * Math.PI/180);
+    cx.fillStyle = p.color;
+    cx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    cx.restore();
+    if (p.y > cc.height) { p.y = -20; p.x = Math.random()*cc.width; }
+  });
+  requestAnimationFrame(drawConfetti);
+}
+</script>
+</body>
+</html>
